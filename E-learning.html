@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f8;
+      color: #333;
+    }
+
+    header {
+      background-color: #0078d7;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 2rem;
+    }
+
+    .course-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .course-card {
+      background: #f9f9f9;
+      padding: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 1px solid #ddd;
+    }
+
+    .course-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    button {
+      background: #0078d7;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #005ea6;
+    }
+
+    .completed {
+      background-color: #28a745 !important;
+    }
+
+    .auth {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    input {
+      padding: 0.5rem;
+      margin: 0.5rem;
+      width: 80%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .back-btn {
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mini E-Learning Platform</h1>
+  </header>
+
+  <div class="container" id="app">
+    <!-- Content loads here dynamically -->
+  </div>
+
+  <script>
+    const app = document.getElementById('app');
+
+    const courses = [
+      {
+        id: 1,
+        title: "Introduction to Web Development",
+        description: "Learn the basics of HTML, CSS, and JavaScript to build your first website.",
+      },
+      {
+        id: 2,
+        title: "Python for Beginners",
+        description: "Get started with Python programming — syntax, logic, and projects.",
+      },
+      {
+        id: 3,
+        title: "Data Analysis with Excel",
+        description: "Master Excel formulas, charts, and pivot tables for real-world data tasks.",
+      },
+      {
+        id: 4,
+        title: "Digital Marketing Essentials",
+        description: "Understand SEO, social media, and online branding strategies.",
+      }
+    ];
+
+    // Simulated login state
+    let currentUser = localStorage.getItem('user');
+
+    function renderLogin() {
+      app.innerHTML = `
+        <div class="auth">
+          <h2>Login / Sign Up</h2>
+          <input type="text" id="username" placeholder="Enter your name" />
+          <br>
+          <button onclick="login()">Continue</button>
+        </div>
+      `;
+    }
+
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      if (username) {
+        localStorage.setItem('user', username);
+        currentUser = username;
+        renderCourses();
+      } else {
+        alert('Please enter a name');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('user');
+      localStorage.removeItem('completedCourses');
+      currentUser = null;
+      renderLogin();
+    }
+
+    function renderCourses() {
+      const completed = JSON.parse(localStorage.getItem('completedCourses') || "[]");
+      app.innerHTML = `
+        <div>
+          <p>Welcome, <strong>${currentUser}</strong> 
+            <button onclick="logout()" style="float:right; background:red;">Logout</button>
+          </p>
+          <h2>Available Courses</h2>
+          <div class="course-list">
+            ${courses.map(course => `
+              <div class="course-card" onclick="viewCourse(${course.id})">
+                <h3>${course.title}</h3>
+                <p>${course.description.substring(0,60)}...</p>
+                <button class="${completed.includes(course.id) ? 'completed' : ''}">
+                  ${completed.includes(course.id) ? 'Completed' : 'View Details'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function viewCourse(id) {
+      const course = courses.find(c => c.id === id);
+      const completed = JSON.parse(localStorage.getItem('completedCourses') || "[]");
+      app.innerHTML = `
+        <button class="back-btn" onclick="renderCourses()">← Back to Courses</button>
+        <h2>${course.title}</h2>
+        <p>${course.description}</p>
+        <button onclick="markCompleted(${id})" class="${completed.includes(id) ? 'completed' : ''}">
+          ${completed.includes(id) ? 'Completed' : 'Mark as Completed'}
+        </button>
+      `;
+    }
+
+    function markCompleted(id) {
+      let completed = JSON.parse(localStorage.getItem('completedCourses') || "[]");
+      if (!completed.includes(id)) {
+        completed.push(id);
+        localStorage.setItem('completedCourses', JSON.stringify(completed));
+      }
+      viewCourse(id);
+    }
+
+    // Initial render
+    currentUser ? renderCourses() : renderLogin();
+  </script>
+
+</body>
+</html>
